@@ -70,6 +70,20 @@ p{margin:0;max-width:60ch}
 .phones .front{position:relative;transform:translate(-18%,0) rotate(-3deg);z-index:1}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.phones{min-height:0;padding:12px 0 40px}.phones .phone{width:min(260px,58vw)}.shots .phone{width:min(240px,44vw)}}
 
+/* Fotos */
+.photos{padding-block:88px 40px}
+.photos .intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:32px}
+.photos .intro p{color:var(--muted);font-size:19px}
+.mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;gap:12px}
+.mosaic figure{margin:0;position:relative;border-radius:20px;overflow:hidden;background:var(--card)}
+.mosaic img{width:100%;height:100%;object-fit:cover}
+.mosaic figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.mosaic .big{grid-column:span 2;grid-row:span 2}
+.mosaic .wide{grid-column:span 2}
+.ki{font-size:13px;color:var(--muted);margin-top:12px}
+@media (max-width:900px){.photos .intro{grid-template-columns:1fr}.mosaic{grid-template-columns:1fr 1fr;grid-auto-rows:180px}}
+@media (max-width:560px){.mosaic .big{grid-column:span 2;grid-row:span 1}}
+
 /* Abschnitte */
 section.feature{padding-block:88px}
 section.feature:nth-of-type(even){background:var(--card)}
@@ -157,6 +171,24 @@ footer a{color:var(--muted)}
       <figure class="phone back"><img src="img/voelker.jpg" alt="Völkerliste mit laufendem Stand-Rundgang" width="780" height="1688" loading="lazy"></figure>
       <figure class="phone front"><picture><source srcset="img/heutedunkel.jpg" media="(prefers-color-scheme: dark)"><img src="img/main.jpg" alt="Startseite Heute: Bienenjahr, Flugwetter, Stand durchsehen und fällige Aufgaben je Volk" width="780" height="1688"></picture></figure>
     </div>
+  </div>
+</section>
+
+<section class="photos" aria-labelledby="ph">
+  <div class="wrap">
+    <div class="intro">
+      <div><p class="eyebrow">Gemacht für die Schweiz</p><h2 id="ph">Vom Bienenhaus bis zum Magazin.</h2></div>
+      <p>Ob Schweizerkasten im Bienenhaus oder Dadant-Magazin am Waldrand: Melli kennt die Beutentypen, die Begriffe und den Jahreslauf der Schweizer Imkerei.</p>
+    </div>
+    <div class="mosaic">
+      <figure class="big"><img src="img/fotos/bienenhaus.jpg" alt="Bienenhaus mit bunten Fluglöchern der Schweizerkasten auf einer Frühlingswiese vor den Bergen" loading="lazy"><figcaption>Bienenhaus mit Schweizerkasten</figcaption></figure>
+      <figure><img src="img/fotos/schweizerkasten.jpg" alt="Imker zieht im Bienenhaus eine Wabe aus dem von hinten geöffneten Schweizerkasten" loading="lazy"><figcaption>Durchsicht von hinten</figcaption></figure>
+      <figure><img src="img/fotos/wabe.jpg" alt="Behandschuhte Hände halten eine Brutwabe voller Bienen" loading="lazy"><figcaption>Brutwabe</figcaption></figure>
+      <figure class="wide"><img src="img/fotos/dadant.jpg" alt="Drei Dadant-Beuten auf einer Bank am Waldrand im Herbstnebel" loading="lazy"><figcaption>Dadant-Beuten am Waldrand</figcaption></figure>
+      <figure class="wide"><img src="img/fotos/winter.jpg" alt="Verschneite Beuten mit Mäusegittern an den Fluglöchern" loading="lazy"><figcaption>Winterruhe</figcaption></figure>
+      <figure class="wide"><img src="img/fotos/honig.jpg" alt="Honiggläser mit leeren Etiketten und eine Wabe auf einem Holztisch" loading="lazy"><figcaption>Vom Volk ins Glas</figcaption></figure>
+    </div>
+    <p class="ki">Bilder KI-generiert (Google Gemini), zur Illustration.</p>
   </div>
 </section>
 
