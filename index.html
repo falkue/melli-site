@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Melli – die Imker-App für iPhone und iPad</title>
-<meta name="description" content="Melli führt dich durchs Bienenjahr: Stockkarte am Bienenstand in Sekunden, Stand-Rundgang mit QR-Code, Varroa und Behandlungsjournal, Honig von der Charge bis ins Glas. Für Einsteiger und Profis, aus der Schweiz.">
+<meta name="description" content="Melli führt dich durchs Bienenjahr: Stockkarte am Bienenstand in Sekunden, QR-Code an jeder Beute, Varroa und Behandlungsjournal, Honig von der Charge bis ins Glas. Für Einsteiger und Profis, aus der Schweiz.">
 <link rel="icon" href="img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,8 +76,8 @@ p{margin:0;max-width:60ch}
 
 /* Fotos als Hintergrund: fixierte Bühne (.stage) mit Überblendung, Inhalte rollen auf Milchglas darüber.
    Ohne JavaScript oder mit «Bewegung reduzieren» stehen die Fotos als ruhige Bänder zwischen den Abschnitten. */
-:root{--glass:244,242,238; --glass-card:255,255,255; --veil:.86}
-@media (prefers-color-scheme: dark){:root{--glass:0,0,0; --glass-card:28,28,30; --veil:.80}}
+:root{--glass:244,242,238; --glass-card:255,255,255; --veil:.88}
+@media (prefers-color-scheme: dark){:root{--glass:0,0,0; --glass-card:28,28,30; --veil:.84}}
 /* Auf Milchglas über Fotos: Grau- und Honigschrift im hellen Modus dunkler, damit WCAG AA (4,5:1) hält */
 html.bgfx{--muted:#55514A;--honey-ink:#744E00}
 @media (prefers-color-scheme: dark){html.bgfx{--muted:#AEAAA3;--honey-ink:#FFB224}}
@@ -85,18 +85,30 @@ main,footer,.notice{position:relative;z-index:1}
 .feature .text p.eyebrow{color:var(--honey-ink)}
 .stage{display:none}
 .bgfx .stage{display:block;position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:var(--bg);overflow:hidden}
-.stage .layer{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
-.stage .layer img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
-.stage .layer.on{opacity:1}
-.stage .layer.on img{transform:scale(1)}
-.bgfx main>section:not(.band),.bgfx footer{background:rgba(var(--glass),var(--veil));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
-.bgfx section.feature:nth-of-type(even){background:rgba(var(--glass-card),var(--veil))}
-.bgfx main>section:not(.band){box-shadow:0 -1px 0 rgba(255,255,255,.35),0 1px 0 rgba(0,0,0,.06)}
+/* Ebenen liegen übereinander (spätere oben); das Skript setzt Deckkraft und Verschiebung scroll-gebunden.
+   Jede Ebene ist 24 % höher als der Bildschirm, damit die Parallax-Verschiebung keine Ränder zeigt. */
+.stage .layer{position:absolute;left:0;right:0;top:-12%;height:124%;opacity:0}
+.stage .layer img{width:100%;height:100%;object-fit:cover}
+/* Milchglas als Pseudo-Element: läuft oben und unten weich in die Bildfenster aus (Maskenverlauf) */
+.bgfx main>section:not(.band):not(.hero),.bgfx footer{position:relative;isolation:isolate;background:none}
+.bgfx main>section:not(.band):not(.hero)::before,.bgfx footer::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(var(--glass),calc(var(--veil) - .06)),rgba(var(--glass),var(--veil)) 35%,rgba(var(--glass),var(--veil)) 65%,rgba(var(--glass),calc(var(--veil) - .06)));
+  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
+.bgfx section.feature:nth-of-type(even)::before{--glass:var(--glass-card)}
+/* Weiche Kante dort, wo ein Bildfenster anschliesst: Glas ragt um --fade/2 ins Fenster und läuft über --fade aus */
+.bgfx .band+section::before{top:calc(var(--fade)/-2);-webkit-mask-image:linear-gradient(#0000,#000 var(--fade));mask-image:linear-gradient(#0000,#000 var(--fade))}
+.bgfx section:has(+.band)::before{bottom:calc(var(--fade)/-2);-webkit-mask-image:linear-gradient(#000 calc(100% - var(--fade)),#0000);mask-image:linear-gradient(#000 calc(100% - var(--fade)),#0000)}
+.bgfx .band+section:has(+.band)::before{-webkit-mask-image:linear-gradient(#0000,#000 var(--fade),#000 calc(100% - var(--fade)),#0000);mask-image:linear-gradient(#0000,#000 var(--fade),#000 calc(100% - var(--fade)),#0000)}
+:root{--fade:150px}
+@media (max-width:900px){:root{--fade:110px}}
+/* Gegen-Parallax der Geräte- und Browserbilder (wenige Pixel, vom Skript gesetzt) */
+.bgfx [data-depth]{transform:translate3d(0,var(--py,0px),0)}
 
 /* Band: Fenster auf das Foto */
 .band{position:relative;overflow:hidden;height:clamp(240px,34vw,420px);display:flex;flex-direction:column;justify-content:center}
 .band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bgfx .band{height:auto;min-height:78vh;min-height:78svh;background:none}
+.bgfx .band{height:auto;min-height:46vh;min-height:46svh;background:none}
+@media (max-width:900px){.bgfx .band{min-height:40svh}}
 .bgfx .band>img{display:none}
 .band .wrap{position:relative;width:100%}
 .cap{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;margin:0;max-width:calc(100% - 32px);font-size:13px;font-weight:600;line-height:1.3;color:#fff;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px}
@@ -107,12 +119,21 @@ main,footer,.notice{position:relative;z-index:1}
 .band .intro{max-width:560px;background:rgba(var(--glass),.9);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
 .band .intro p:not(.eyebrow){color:var(--muted);font-size:19px}
 .band:has(.intro){height:auto;padding-block:48px 72px}
-.bgfx .band:has(.intro){padding-block:18vh 22vh}
+.bgfx .band:has(.intro){padding-block:calc(var(--fade)/2 + 6vh) calc(var(--fade)/2 + 9vh)}
+.cap{z-index:2}
+.bgfx .band .cap{bottom:calc(var(--fade)/2 + 4px)}
 
 /* Hero über dem Bienenhaus: links deckend für den Text, rechts frei für das Foto */
 .bgfx main>section.hero,.hero{background:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%)}
 html:not(.bgfx) .hero{background:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%),url("img/fotos/bienenhaus.jpg") 70% 50%/cover}
 .bgfx main>section.hero{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+/* Hero-Verlauf als Pseudo-Element, damit er unten weich ins erste Bildfenster ausläuft */
+.bgfx main>section.hero{isolation:isolate}
+.bgfx main>section.hero::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;background:var(--hero-veil);
+  -webkit-mask-image:linear-gradient(#000 calc(100% - var(--fade)),#0000);mask-image:linear-gradient(#000 calc(100% - var(--fade)),#0000)}
+.bgfx main>section.hero{background:none!important}
+.hero{--hero-veil:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%)}
+@media (max-width:900px){.hero{--hero-veil:linear-gradient(180deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 52%,rgba(var(--glass),.3) 70%,rgba(var(--glass),.1) 100%)}}
 .hero .cap{z-index:2;bottom:auto;top:16px}
 @media (max-width:900px){
   .bgfx main>section.hero,.hero{background:linear-gradient(180deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 52%,rgba(var(--glass),.3) 70%,rgba(var(--glass),.1) 100%)}
@@ -137,9 +158,11 @@ html:not(.bgfx) .hero{background:linear-gradient(90deg,rgba(var(--glass),.95) 0%
 @media (max-width:900px){.feature.web .text{grid-template-columns:1fr}.feature.web .text h2{grid-row:auto}.feature.web .text .cta{grid-column:auto}.browsers{margin-top:32px}.browser.one{width:94%}.browser.two{width:94%;margin-top:-4%}.browser{border-radius:10px}.browser .bar{height:24px;padding:0 8px;gap:4px}.browser .bar i{width:7px;height:7px}.browser .bar span{font-size:9px;padding:1px 8px}}
 
 /* Abschnitte */
-section.feature{padding-block:88px}
+section.feature{padding-block:72px}
+@media (max-width:900px){section.feature{padding-block:56px}}
 section.feature:nth-of-type(even){background:var(--card)}
 .feature .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media (max-width:900px){.feature .wrap{gap:36px}}
 .feature.flip .text{order:2}
 .feature .text{display:flex;flex-direction:column;gap:18px}
 .feature .text p{color:var(--muted);font-size:19px}
@@ -158,7 +181,8 @@ section.feature:nth-of-type(even){background:var(--card)}
 .year i{display:block;height:8px;border-radius:4px;background:var(--line)}
 .year .on i{background:var(--honey)}
 .year .on{color:var(--fg);font-weight:600}
-@media (max-width:1180px){.year{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}}
+/* Sechs Phasen passen in keiner Spaltenbreite nebeneinander (Textspalte max. ~550 px): immer 3 × 2 */
+.year{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
 
 /* Raster weiterer Funktionen */
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
@@ -175,7 +199,7 @@ section.feature:nth-of-type(even){background:var(--card)}
 .voice p{color:var(--fg)}
 @media (max-width:760px){.voices{grid-template-columns:1fr}}
 
-.privacy{padding-block:80px}
+.privacy{padding-block:56px}
 .privacy .box{background:var(--card);border-radius:28px;padding:40px;display:grid;grid-template-columns:1fr 1fr;gap:32px;box-shadow:inset 0 0 0 1px var(--line)}
 .privacy ul{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
 @media (max-width:760px){.privacy .box{grid-template-columns:1fr;padding:28px}}
@@ -222,8 +246,8 @@ footer a{color:var(--muted)}
       </div>
       <div class="facts"><span>Kostenlos</span><span>iPhone und iPad</span><span>Web-App für alle Geräte, auch Android</span><span>Auch ohne Netz nutzbar</span><span>Monatstipps auch in Mundart</span></div>
     </div>
-    <div class="phones">
-      <figure class="phone back"><img src="img/voelker.jpg" alt="Völkerliste mit laufendem Stand-Rundgang" width="780" height="1688" loading="lazy"></figure>
+    <div class="phones" data-depth>
+      <figure class="phone back"><img src="img/voelker.jpg" alt="Völkerliste eines Stands mit Stocknummer und letztem Eintrag je Volk" width="780" height="1688" loading="lazy"></figure>
       <figure class="phone front"><picture><source srcset="img/heutedunkel.jpg" media="(prefers-color-scheme: dark)"><img src="img/main.jpg" alt="Startseite Heute: Titelbild mit Wetter, Bienenjahr und fällige Aufgaben je Volk" width="780" height="1688"></picture></figure>
     </div>
   </div>
@@ -248,13 +272,13 @@ footer a{color:var(--muted)}
       <h2>Ein Volk, ein Scan, fertig.</h2>
       <p>QR-Code an der Beute scannen, «Alles ruhig» antippen, sichern. Melli fragt nur, was zur Jahreszeit passt: im Winter Beobachtungen von aussen, in der Saison Weisel, Brut und Schwarmzellen.</p>
       <ul class="points">
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Stand-Rundgang: ein Volk nach dem anderen erfassen <span class="new">Neu</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Alle Völker eines Stands auf einen Blick</li>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Grosse Schaltflächen, auch mit Handschuhen bedienbar</li>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Notizen diktieren statt tippen</li>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Ein Eintrag für den ganzen Stand</li>
       </ul>
     </div>
-    <div class="shots">
+    <div class="shots" data-depth>
       <figure class="phone"><img src="img/eintrag.jpg" alt="Eintrag im Winter: Beobachtung von aussen, Varroa-Unterlage, Tätigkeiten im November" width="780" height="1688" loading="lazy"></figure>
       <figure class="phone"><img src="img/volk.jpg" alt="Volk-Detail mit Weisel, Futter, Varroa-Verlauf und Hinweis zur Winterbehandlung" width="780" height="1688" loading="lazy"></figure>
     </div>
@@ -276,12 +300,12 @@ footer a{color:var(--muted)}
         <div class="on"><i></i>Winterruhe</div><div><i></i>Auswinterung</div><div><i></i>Schwarmzeit</div><div><i></i>Honigernte</div><div><i></i>Auffütterung</div><div><i></i>Einwinterung</div>
       </div>
       <ul class="points">
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Fällige Arbeiten je Volk, mit Begründung <span class="new">Neu</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Deine Erinnerungen und laufende Absetzfristen auf «Heute»</li>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Flugwetter für jeden Stand</li>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Erinnerung an Nachkontrollen</li>
       </ul>
     </div>
-    <div class="shots">
+    <div class="shots" data-depth>
       <figure class="phone"><img src="img/main.jpg" alt="Startseite Heute" width="780" height="1688" loading="lazy"></figure>
       <figure class="phone"><img src="img/heutenews.jpg" alt="Heute weiter unten: Neuigkeiten aus der Imkerwelt und der Monatstipp in Mundart" width="780" height="1688" loading="lazy"></figure>
     </div>
@@ -305,7 +329,7 @@ footer a{color:var(--muted)}
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Stockkarten exportieren</li>
       </ul>
     </div>
-    <div class="shots">
+    <div class="shots" data-depth>
       <figure class="phone"><img src="img/behandlung.jpg" alt="Winterbehandlung erfassen mit Mittel, Anwendung, Menge und Absetzfrist" width="780" height="1688" loading="lazy"></figure>
     </div>
   </div>
@@ -328,7 +352,7 @@ footer a{color:var(--muted)}
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Von der Charge über die Abfüllung bis zum Verkauf auf einen Blick <span class="new">Neu</span></li>
       </ul>
     </div>
-    <div class="shots">
+    <div class="shots" data-depth>
       <figure class="phone"><img src="img/honig.jpg" alt="Honig: Lager über alle Jahrgänge, Lose mit Mindesthaltbarkeit" width="780" height="1688" loading="lazy"></figure>
     </div>
   </div>
@@ -342,7 +366,7 @@ footer a{color:var(--muted)}
       <p>Melli läuft auch im Browser – auf dem Computer, auf dem Tablet und auf Android-Telefonen. Du meldest dich mit demselben Konto an und siehst dieselben Stände, Völker und Einträge wie auf dem iPhone. Wie die App ist die Web-App kostenlos. Eine eigene Android-App gibt es nicht.</p>
       <div class="cta" style="margin-top:4px"><a class="btn primary" href="https://bienenapp-14a91.web.app">Web-App öffnen</a></div>
     </div>
-    <div class="browsers">
+    <div class="browsers" data-depth>
       <figure class="browser one"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bienenapp-14a91.web.app</span></div><img src="img/web-heute.jpg" alt="Startseite Heute in der Web-App: Seitenleiste mit Ständen, Bienenjahr, fällige Arbeiten je Volk, Wetter an den Ständen, Monatstipp und Neuigkeiten" width="1920" height="1387" loading="lazy" decoding="async"></figure>
       <figure class="browser two"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bienenapp-14a91.web.app</span></div><img src="img/web-voelker.jpg" alt="Völkerliste in der Web-App mit Volk-Detail: Varroa-Verlauf, Königin und Beute mit Stocknummer, Stockkarte" width="1920" height="1533" loading="lazy" decoding="async"></figure>
     </div>
@@ -361,10 +385,10 @@ footer a{color:var(--muted)}
       <h2>Begleitet in der ersten Saison. Schnell bei vielen Völkern.</h2>
       <div class="voices" style="margin-top:8px">
         <div class="voice"><b>Erste Saison?</b><p>In vier Schritten startklar. Jeder Fachbegriff wird erklärt, und deine Patin oder dein Pate kann mitlesen.</p></div>
-        <div class="voice"><b>Viele Stände?</b><p>Ein Volk nach dem anderen durchsehen, ein Eintrag für den ganzen Stand und ein QR-Code an jeder Beute.</p></div>
+        <div class="voice"><b>Viele Stände?</b><p>Stände in der Seitenleiste, ein Sammeleintrag für den ganzen Stand und ein QR-Code an jeder Beute.</p></div>
       </div>
     </div>
-    <div class="shots">
+    <div class="shots" data-depth>
       <figure class="phone"><img src="img/ersteschritte.jpg" alt="Erste Schritte: Stand anlegen, Volk anlegen, QR-Codes drucken, Patin oder Pate einladen" width="780" height="1688" loading="lazy"></figure>
       <figure class="phone"><img src="img/suche.jpg" alt="Suche über Völker, Stände, Aktionen und Bereiche der App" width="780" height="1688" loading="lazy"></figure>
     </div>
@@ -412,35 +436,50 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 <script>
+/* Scroll-gebundene Hintergrundfotos: Überblendung über den Scrollweg, Parallax (Faktor 0,3), leichter Zoom,
+   Gegen-Parallax der Geräte. Nur transform/opacity, ein rAF pro Scrollereignis. */
 (function(){
   var root=document.documentElement; if(!root.classList.contains('bgfx'))return;
-  var stage=document.querySelector('.stage'), marks=[].slice.call(document.querySelectorAll('[data-bg]'));
-  var layers={}, current=null, hdr=document.querySelector('.top');
-  function layer(key){
-    if(layers[key])return layers[key];
-    var d=document.createElement('div'); d.className='layer';
-    var im=new Image(); im.alt=''; im.decoding='async'; im.src='img/fotos/'+key+'.jpg';
-    d.appendChild(im); stage.appendChild(d); return layers[key]=d;
-  }
-  function show(key){
-    if(key===current)return; current=key;
-    var l=layer(key);
-    requestAnimationFrame(function(){
-      for(var k in layers)layers[k].classList.toggle('on',k===key);
-      var i=marks.findIndex(function(m){return m.dataset.bg===key});
-      if(marks[i+1])layer(marks[i+1].dataset.bg); /* nächstes Bild vorladen */
-    });
-  }
-  var ticking=false;
+  var stage=document.querySelector('.stage');
+  var marks=[].slice.call(document.querySelectorAll('[data-bg]'));
+  var depth=[].slice.call(document.querySelectorAll('[data-depth]'));
+  var layers=marks.map(function(m,i){
+    var d=document.createElement('div'); d.className='layer'; d.style.zIndex=i;
+    stage.appendChild(d); return {el:d,key:m.dataset.bg,img:null};
+  });
+  function load(L){ if(L.img)return; var im=new Image(); im.alt=''; im.decoding='async'; im.src='img/fotos/'+L.key+'.jpg'; L.el.appendChild(im); L.img=im; }
+  function clamp(v,a,b){return v<a?a:v>b?b:v}
+  var ticking=false, vh=innerHeight;
   function update(){
-    ticking=false;
-    var line=innerHeight*.85, key=marks[0].dataset.bg;
-    for(var i=1;i<marks.length;i++){ if(marks[i].getBoundingClientRect().top<line)key=marks[i].dataset.bg; else break; }
-    show(key);
+    ticking=false; vh=innerHeight;
+    var M=vh*.12; /* Spielraum der Parallax-Verschiebung = Überstand der Ebene */
+    for(var i=0;i<marks.length;i++){
+      var r=marks[i].getBoundingClientRect(), L=layers[i];
+      /* Einblenden, während das Fenster von unten bis zur Bildschirmmitte steigt */
+      var t=i===0?1:clamp((vh-r.top)/(vh*.55),0,1);
+      /* sichtbar nur, solange keine spätere Ebene voll deckt */
+      L.t=t;
+      if(t>0||i===0){load(L); if(layers[i+1])load(layers[i+1]);}
+      var c=(r.top+r.height/2)-vh/2;           /* Abstand Fenstermitte – Bildschirmmitte */
+      var y=clamp(c*.3,-M,M);                  /* Bild bewegt sich mit 0,3 der Scrollgeschwindigkeit */
+      var sc=1.08-.08*t;                       /* dezenter Zoom beim Einblenden */
+      L.el.style.opacity=t;
+      L.el.style.transform='translate3d(0,'+y.toFixed(1)+'px,0) scale('+sc.toFixed(4)+')';
+    }
+    /* tiefere, voll verdeckte Ebenen ausblenden, damit der Browser sie nicht zeichnet */
+    var top=0; for(var j=0;j<layers.length;j++){ if(layers[j].t===1)top=j; }
+    for(var k=0;k<layers.length;k++){ layers[k].el.style.visibility=(k<top)?'hidden':'visible'; }
+    for(var n=0;n<depth.length;n++){
+      var q=depth[n].getBoundingClientRect(); if(q.bottom<-200||q.top>vh+200)continue;
+      var d=(q.top+q.height/2)-vh/2;
+      depth[n].style.setProperty('--py',clamp(d*-.05,-28,28).toFixed(1)+'px');
+    }
   }
-  addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
-  addEventListener('resize',update);
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',function(e){if(e.matches){root.classList.remove('bgfx')}else{root.classList.add('bgfx');update()}});
+  function req(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
+  addEventListener('scroll',req,{passive:true});
+  addEventListener('resize',req);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',function(e){
+    if(e.matches){root.classList.remove('bgfx')}else{root.classList.add('bgfx');req()}});
   update();
 })();
 </script>
