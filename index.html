@@ -98,6 +98,8 @@ main,footer,.notice{position:relative;z-index:1}
 .band .wrap{position:relative;width:100%}
 .cap{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;margin:0;max-width:calc(100% - 32px);font-size:13px;font-weight:600;line-height:1.3;color:#fff;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px}
 .ki{font-size:13px}
+.bgfx footer{background:rgba(var(--glass),.92)}
+@media (max-width:560px){.cap{font-size:12px;padding:5px 10px;bottom:12px}}
 /* Einleitung im ersten Band */
 .band .intro{max-width:560px;background:rgba(var(--glass),.9);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
 .band .intro p:not(.eyebrow){color:var(--muted);font-size:19px}
@@ -232,7 +234,7 @@ footer a{color:var(--muted)}
       <p>Ob Schweizerkasten im Bienenhaus oder Dadant-Magazin am Waldrand: Melli kennt die Beutentypen, die Begriffe und den Jahreslauf der Schweizer Imkerei.</p>
     </div>
   </div>
-  <p class="cap">Durchsicht von hinten im Schweizerkasten · KI-generiert</p>
+  <p class="cap">Durchsicht im Schweizerkasten · KI-generiert</p>
 </section>
 
 <section class="feature" id="stand">
@@ -257,7 +259,7 @@ footer a{color:var(--muted)}
 
 <div class="band" data-bg="winter" aria-hidden="true">
   <img src="img/fotos/winter.jpg" alt="" loading="lazy" decoding="async">
-  <p class="cap">Winterruhe: verschneite Beuten mit Mäusegittern · KI-generiert</p>
+  <p class="cap">Winterruhe mit Mäusegittern · KI-generiert</p>
 </div>
 
 <section class="feature flip" id="jahr">
