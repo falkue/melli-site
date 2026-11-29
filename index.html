@@ -55,7 +55,6 @@ p{margin:0;max-width:60ch}
 
 /* Hero */
 .hero{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 20% 0%,#FFE7A8 0%,#FFF3D6 38%,var(--bg) 75%)}
-@media (prefers-color-scheme: dark){.hero{background:radial-gradient(120% 80% at 20% 0%,#3A2A08 0%,#1A1408 40%,var(--bg) 78%)}}
 .comb{position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16zM28 64 56 80v32M28 64 0 80v32' fill='none' stroke='%23CC8B00' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E");mask-image:linear-gradient(to bottom,#000 0%,transparent 85%)}
 .hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding-block:56px 72px}
 .hero h1{font-size:clamp(46px,7vw,86px);font-weight:800}
@@ -74,72 +73,52 @@ p{margin:0;max-width:60ch}
 .phones .front{position:relative;transform:translate(-18%,0) rotate(-3deg);z-index:1}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.phones{min-height:0;padding:12px 0 40px}.phones .phone{width:min(260px,58vw)}.shots .phone{width:min(240px,44vw)}}
 
-/* Fotos als Hintergrund: fixierte Bühne (.stage) mit Überblendung, Inhalte rollen auf Milchglas darüber.
-   Ohne JavaScript oder mit «Bewegung reduzieren» stehen die Fotos als ruhige Bänder zwischen den Abschnitten. */
-:root{--glass:244,242,238; --glass-card:255,255,255; --veil:.88}
-@media (prefers-color-scheme: dark){:root{--glass:0,0,0; --glass-card:28,28,30; --veil:.84}}
-/* Auf Milchglas über Fotos: Grau- und Honigschrift im hellen Modus dunkler, damit WCAG AA (4,5:1) hält */
-html.bgfx{--muted:#55514A;--honey-ink:#744E00}
-@media (prefers-color-scheme: dark){html.bgfx{--muted:#AEAAA3;--honey-ink:#FFB224}}
-main,footer,.notice{position:relative;z-index:1}
+/* Fotos als Bildfenster («Fenster-Parallax»): Jedes Fenster (.band) zeigt genau sein eigenes Foto und schneidet es zu.
+   Das Bild ist höher als das Fenster und wird scroll-gebunden verschoben, sodass es langsamer läuft als die Seite.
+   Die Abschnitte dazwischen haben die ruhige Seitenfarbe; Fensterränder laufen über --fade in die Seitenfarbe aus.
+   Ohne JavaScript oder mit «Bewegung reduzieren» stehen die Fotos still. Es sind nie zwei Fotos gleichzeitig sichtbar. */
+:root{--fade:120px; --glass:244,242,238}
+@media (max-width:900px){:root{--fade:90px}}
+@media (prefers-color-scheme: dark){:root{--glass:0,0,0}}
 .feature .text p.eyebrow{color:var(--honey-ink)}
-.stage{display:none}
-.bgfx .stage{display:block;position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:var(--bg);overflow:hidden}
-/* Ebenen liegen übereinander (spätere oben); das Skript setzt Deckkraft und Verschiebung scroll-gebunden.
-   Jede Ebene ist 24 % höher als der Bildschirm, damit die Parallax-Verschiebung keine Ränder zeigt. */
-.stage .layer{position:absolute;left:0;right:0;top:-12%;height:124%;opacity:0}
-.stage .layer img{width:100%;height:100%;object-fit:cover}
-/* Milchglas als Pseudo-Element: läuft oben und unten weich in die Bildfenster aus (Maskenverlauf) */
-.bgfx main>section:not(.band):not(.hero),.bgfx footer{position:relative;isolation:isolate;background:none}
-.bgfx main>section:not(.band):not(.hero)::before,.bgfx footer::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(rgba(var(--glass),calc(var(--veil) - .06)),rgba(var(--glass),var(--veil)) 35%,rgba(var(--glass),var(--veil)) 65%,rgba(var(--glass),calc(var(--veil) - .06)));
-  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
-.bgfx section.feature:nth-of-type(even)::before{--glass:var(--glass-card)}
-/* Weiche Kante dort, wo ein Bildfenster anschliesst: Glas ragt um --fade/2 ins Fenster und läuft über --fade aus */
-.bgfx .band+section::before{top:calc(var(--fade)/-2);-webkit-mask-image:linear-gradient(#0000,#000 var(--fade));mask-image:linear-gradient(#0000,#000 var(--fade))}
-.bgfx section:has(+.band)::before{bottom:calc(var(--fade)/-2);-webkit-mask-image:linear-gradient(#000 calc(100% - var(--fade)),#0000);mask-image:linear-gradient(#000 calc(100% - var(--fade)),#0000)}
-.bgfx .band+section:has(+.band)::before{-webkit-mask-image:linear-gradient(#0000,#000 var(--fade),#000 calc(100% - var(--fade)),#0000);mask-image:linear-gradient(#0000,#000 var(--fade),#000 calc(100% - var(--fade)),#0000)}
-:root{--fade:150px}
-@media (max-width:900px){:root{--fade:110px}}
-/* Gegen-Parallax der Geräte- und Browserbilder (wenige Pixel, vom Skript gesetzt) */
-.bgfx [data-depth]{transform:translate3d(0,var(--py,0px),0)}
+main section.feature:nth-of-type(even){background:var(--bg)}
+/* Text über Fotos (Hero, Einleitungskarte): Grau- und Honigschrift im hellen Modus dunkler, damit WCAG AA hält */
+.hero,.band .intro{--muted:#55514A;--honey-ink:#744E00}
+@media (prefers-color-scheme: dark){.hero,.band .intro{--muted:#AEAAA3;--honey-ink:#FFB224}}
+.pic{position:absolute;left:0;right:0;top:-30%;height:160%;object-fit:cover;width:100%;max-width:none;z-index:0;will-change:transform}
+html:not(.bgfx) .pic{top:0;height:100%;will-change:auto}
 
 /* Band: Fenster auf das Foto */
-.band{position:relative;overflow:hidden;height:clamp(240px,34vw,420px);display:flex;flex-direction:column;justify-content:center}
-.band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bgfx .band{height:auto;min-height:46vh;min-height:46svh;background:none}
-@media (max-width:900px){.bgfx .band{min-height:40svh}}
-.bgfx .band>img{display:none}
-.band .wrap{position:relative;width:100%}
-.cap{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;margin:0;max-width:calc(100% - 32px);font-size:13px;font-weight:600;line-height:1.3;color:#fff;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px}
+.band{position:relative;overflow:hidden;clip-path:inset(0);isolation:isolate;height:clamp(300px,50vh,520px);display:flex;flex-direction:column;justify-content:center;background:var(--bg)}
+@media (max-width:900px){.band{height:clamp(260px,44svh,420px)}}
+.band::before,.band::after{content:"";position:absolute;left:0;right:0;height:var(--fade);z-index:1;pointer-events:none}
+.band::before{top:0;background:linear-gradient(var(--bg),rgba(var(--glass),.6) 35%,rgba(var(--glass),0))}
+.band::after{bottom:0;background:linear-gradient(rgba(var(--glass),0),rgba(var(--glass),.6) 65%,var(--bg))}
+.band .wrap{position:relative;z-index:2;width:100%}
+.cap{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--fade)*.55);margin:0;max-width:calc(100% - 32px);font-size:13px;font-weight:600;line-height:1.3;color:#fff;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:999px}
 .ki{font-size:13px}
-.bgfx footer{background:rgba(var(--glass),.92)}
-@media (max-width:560px){.cap{font-size:12px;padding:5px 10px;bottom:12px}}
-/* Einleitung im ersten Band */
+@media (max-width:560px){.cap{font-size:12px;padding:5px 10px}}
+/* Einleitung im ersten Band (Milchglas nur auf der Karte) */
 .band .intro{max-width:560px;background:rgba(var(--glass),.9);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
 .band .intro p:not(.eyebrow){color:var(--muted);font-size:19px}
-.band:has(.intro){height:auto;padding-block:48px 72px}
-.bgfx .band:has(.intro){padding-block:calc(var(--fade)/2 + 6vh) calc(var(--fade)/2 + 9vh)}
-.cap{z-index:2}
-.bgfx .band .cap{bottom:calc(var(--fade)/2 + 4px)}
+.band:has(.intro){height:auto;padding-block:calc(var(--fade) + 2vh) calc(var(--fade) + 5vh)}
 
-/* Hero über dem Bienenhaus: links deckend für den Text, rechts frei für das Foto */
-.bgfx main>section.hero,.hero{background:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%)}
-html:not(.bgfx) .hero{background:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%),url("img/fotos/bienenhaus.jpg") 70% 50%/cover}
-.bgfx main>section.hero{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-/* Hero-Verlauf als Pseudo-Element, damit er unten weich ins erste Bildfenster ausläuft */
-.bgfx main>section.hero{isolation:isolate}
-.bgfx main>section.hero::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;background:var(--hero-veil);
-  -webkit-mask-image:linear-gradient(#000 calc(100% - var(--fade)),#0000);mask-image:linear-gradient(#000 calc(100% - var(--fade)),#0000)}
-.bgfx main>section.hero{background:none!important}
-.hero{--hero-veil:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%)}
-@media (max-width:900px){.hero{--hero-veil:linear-gradient(180deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 52%,rgba(var(--glass),.3) 70%,rgba(var(--glass),.1) 100%)}}
-.hero .cap{z-index:2;bottom:auto;top:16px}
+/* Hero: ein Bild (Bienenhaus), links deckend für den Text, rechts frei, unten weich in die Seitenfarbe */
+.hero{background:var(--bg);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--fade);z-index:1;pointer-events:none;background:linear-gradient(rgba(var(--glass),0),var(--bg))}
+.hero .pic{top:-15%;height:130%;object-position:70% 50%}
+html:not(.bgfx) .hero .pic{top:0;height:100%}
+.hero .comb{z-index:1}
+.hero .wrap{z-index:2}
+.hero .cap{bottom:auto;top:16px}
 @media (max-width:900px){
-  .bgfx main>section.hero,.hero{background:linear-gradient(180deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 52%,rgba(var(--glass),.3) 70%,rgba(var(--glass),.1) 100%)}
-  html:not(.bgfx) .hero{background:linear-gradient(180deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 52%,rgba(var(--glass),.3) 70%,rgba(var(--glass),.1) 100%),url("img/fotos/bienenhaus.jpg") 30% 100%/cover}
+  .hero::before{background:linear-gradient(180deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 52%,rgba(var(--glass),.3) 70%,rgba(var(--glass),.1) 100%)}
+  .hero .pic{object-position:30% 100%}
   .band .intro{padding:24px;border-radius:22px}
 }
+/* Gegen-Parallax der Geräte- und Browserbilder (wenige Pixel, vom Skript gesetzt) */
+.bgfx [data-depth]{transform:translate3d(0,var(--py,0px),0)}
 
 /* Web-App: Text oben, zwei grosse Browseransichten darunter */
 .feature.web .wrap{display:block}
@@ -208,7 +187,7 @@ footer{padding-block:40px 60px;color:var(--muted);font-size:15px}
 footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
 footer nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
 footer a{color:var(--muted)}
-@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.stage .layer,.stage .layer img{transition:none}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.pic{transform:none!important}}
 </style>
 </head>
 <body>
@@ -225,12 +204,11 @@ footer a{color:var(--muted)}
   </div>
 </header>
 
-<div class="stage" aria-hidden="true"></div>
-
 <div class="notice">Vorschau auf das neue Melli. Mit <strong>Neu</strong> markierte Funktionen sind in Arbeit.</div>
 
 <main>
 <section class="hero" data-bg="bienenhaus">
+  <img class="pic" src="img/fotos/bienenhaus.jpg" alt="" decoding="async" fetchpriority="high">
   <div class="comb" aria-hidden="true"></div>
   <div class="wrap">
     <div>
@@ -255,7 +233,7 @@ footer a{color:var(--muted)}
 </section>
 
 <section class="band" data-bg="schweizerkasten" aria-labelledby="ph">
-  <img src="img/fotos/schweizerkasten.jpg" alt="" loading="lazy" decoding="async">
+  <img class="pic" src="img/fotos/schweizerkasten.jpg" alt="" loading="lazy" decoding="async">
   <div class="wrap">
     <div class="intro">
       <p class="eyebrow">Gemacht für die Schweiz</p><h2 id="ph">Vom Bienenhaus bis zum Magazin.</h2>
@@ -286,7 +264,7 @@ footer a{color:var(--muted)}
 </section>
 
 <div class="band" data-bg="winter" aria-hidden="true">
-  <img src="img/fotos/winter.jpg" alt="" loading="lazy" decoding="async">
+  <img class="pic" src="img/fotos/winter.jpg" alt="" loading="lazy" decoding="async">
   <p class="cap">Winterruhe mit Mäusegittern · KI-generiert</p>
 </div>
 
@@ -313,7 +291,7 @@ footer a{color:var(--muted)}
 </section>
 
 <div class="band" data-bg="dadant" aria-hidden="true">
-  <img src="img/fotos/dadant.jpg" alt="" loading="lazy" decoding="async">
+  <img class="pic" src="img/fotos/dadant.jpg" alt="" loading="lazy" decoding="async">
   <p class="cap">Dadant-Beuten am Waldrand · KI-generiert</p>
 </div>
 
@@ -336,7 +314,7 @@ footer a{color:var(--muted)}
 </section>
 
 <div class="band" data-bg="honig" aria-hidden="true">
-  <img src="img/fotos/honig.jpg" alt="" loading="lazy" decoding="async">
+  <img class="pic" src="img/fotos/honig.jpg" alt="" loading="lazy" decoding="async">
   <p class="cap">Vom Volk ins Glas · KI-generiert</p>
 </div>
 
@@ -374,7 +352,7 @@ footer a{color:var(--muted)}
 </section>
 
 <div class="band" data-bg="wabe" aria-hidden="true">
-  <img src="img/fotos/wabe.jpg" alt="" loading="lazy" decoding="async">
+  <img class="pic" src="img/fotos/wabe.jpg" alt="" loading="lazy" decoding="async">
   <p class="cap">Brutwabe · KI-generiert</p>
 </div>
 
@@ -436,48 +414,33 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 <script>
-/* Scroll-gebundene Hintergrundfotos: Überblendung über den Scrollweg, Parallax (Faktor 0,3), leichter Zoom,
-   Gegen-Parallax der Geräte. Nur transform/opacity, ein rAF pro Scrollereignis. */
+/* Fenster-Parallax: jedes Foto läuft in seinem eigenen Fenster langsamer als die Seite (Faktor bis 0,3).
+   Nur transform, ein rAF pro Scrollereignis; Fenster ausserhalb des Bildschirms werden übersprungen. */
 (function(){
   var root=document.documentElement; if(!root.classList.contains('bgfx'))return;
-  var stage=document.querySelector('.stage');
-  var marks=[].slice.call(document.querySelectorAll('[data-bg]'));
+  var pics=[].slice.call(document.querySelectorAll('.pic')).map(function(im){return {im:im,box:im.parentElement}});
   var depth=[].slice.call(document.querySelectorAll('[data-depth]'));
-  var layers=marks.map(function(m,i){
-    var d=document.createElement('div'); d.className='layer'; d.style.zIndex=i;
-    stage.appendChild(d); return {el:d,key:m.dataset.bg,img:null};
-  });
-  function load(L){ if(L.img)return; var im=new Image(); im.alt=''; im.decoding='async'; im.src='img/fotos/'+L.key+'.jpg'; L.el.appendChild(im); L.img=im; }
+  var ticking=false;
   function clamp(v,a,b){return v<a?a:v>b?b:v}
-  var ticking=false, vh=innerHeight;
   function update(){
-    ticking=false; vh=innerHeight;
-    var M=vh*.12; /* Spielraum der Parallax-Verschiebung = Überstand der Ebene */
-    for(var i=0;i<marks.length;i++){
-      var r=marks[i].getBoundingClientRect(), L=layers[i];
-      /* Einblenden, während das Fenster von unten bis zur Bildschirmmitte steigt */
-      var t=i===0?1:clamp((vh-r.top)/(vh*.55),0,1);
-      /* sichtbar nur, solange keine spätere Ebene voll deckt */
-      L.t=t;
-      if(t>0||i===0){load(L); if(layers[i+1])load(layers[i+1]);}
-      var c=(r.top+r.height/2)-vh/2;           /* Abstand Fenstermitte – Bildschirmmitte */
-      var y=clamp(c*.3,-M,M);                  /* Bild bewegt sich mit 0,3 der Scrollgeschwindigkeit */
-      var sc=1.08-.08*t;                       /* dezenter Zoom beim Einblenden */
-      L.el.style.opacity=t;
-      L.el.style.transform='translate3d(0,'+y.toFixed(1)+'px,0) scale('+sc.toFixed(4)+')';
+    ticking=false; var vh=innerHeight;
+    for(var i=0;i<pics.length;i++){
+      var P=pics[i], r=P.box.getBoundingClientRect();
+      if(r.bottom<-50||r.top>vh+50)continue;
+      var over=(P.im.offsetHeight-r.height)/2;            /* Überstand oben/unten */
+      var c=(r.top+r.height/2)-vh/2;                       /* Fenstermitte relativ zur Bildschirmmitte */
+      var k=Math.min(.3,over/((vh+r.height)/2));           /* nie über den Überstand hinaus */
+      P.im.style.transform='translate3d(0,'+clamp(-c*k,-over,over).toFixed(1)+'px,0)';
     }
-    /* tiefere, voll verdeckte Ebenen ausblenden, damit der Browser sie nicht zeichnet */
-    var top=0; for(var j=0;j<layers.length;j++){ if(layers[j].t===1)top=j; }
-    for(var k=0;k<layers.length;k++){ layers[k].el.style.visibility=(k<top)?'hidden':'visible'; }
     for(var n=0;n<depth.length;n++){
       var q=depth[n].getBoundingClientRect(); if(q.bottom<-200||q.top>vh+200)continue;
-      var d=(q.top+q.height/2)-vh/2;
-      depth[n].style.setProperty('--py',clamp(d*-.05,-28,28).toFixed(1)+'px');
+      depth[n].style.setProperty('--py',clamp(((q.top+q.height/2)-vh/2)*-.05,-28,28).toFixed(1)+'px');
     }
   }
   function req(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
   addEventListener('scroll',req,{passive:true});
   addEventListener('resize',req);
+  addEventListener('load',req);
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',function(e){
     if(e.matches){root.classList.remove('bgfx')}else{root.classList.add('bgfx');req()}});
   update();
