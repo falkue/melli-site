@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700;9..40,800&family=Inter:wght@400;500;600;700&display=swap">
+<script>
+/* Bewegte Hintergrundfotos nur mit JavaScript und ohne «Bewegung reduzieren» */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('bgfx');
+</script>
 <style>
 /* Melli: Honig füllt, Honig-Dunkel schreibt. Waben als ruhiges Muster, Apple-Typografie im Text. */
 :root{
@@ -70,19 +74,62 @@ p{margin:0;max-width:60ch}
 .phones .front{position:relative;transform:translate(-18%,0) rotate(-3deg);z-index:1}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.phones{min-height:0;padding:12px 0 40px}.phones .phone{width:min(260px,58vw)}.shots .phone{width:min(240px,44vw)}}
 
-/* Fotos */
-.photos{padding-block:88px 40px}
-.photos .intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:32px}
-.photos .intro p{color:var(--muted);font-size:19px}
-.mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;gap:12px}
-.mosaic figure{margin:0;position:relative;border-radius:20px;overflow:hidden;background:var(--card)}
-.mosaic img{width:100%;height:100%;object-fit:cover}
-.mosaic figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0))}
-.mosaic .big{grid-column:span 2;grid-row:span 2}
-.mosaic .wide{grid-column:span 2}
-.ki{font-size:13px;color:var(--muted);margin-top:12px}
-@media (max-width:900px){.photos .intro{grid-template-columns:1fr}.mosaic{grid-template-columns:1fr 1fr;grid-auto-rows:180px}}
-@media (max-width:560px){.mosaic .big{grid-column:span 2;grid-row:span 1}}
+/* Fotos als Hintergrund: fixierte Bühne (.stage) mit Überblendung, Inhalte rollen auf Milchglas darüber.
+   Ohne JavaScript oder mit «Bewegung reduzieren» stehen die Fotos als ruhige Bänder zwischen den Abschnitten. */
+:root{--glass:244,242,238; --glass-card:255,255,255; --veil:.86}
+@media (prefers-color-scheme: dark){:root{--glass:0,0,0; --glass-card:28,28,30; --veil:.80}}
+main,footer,.notice{position:relative;z-index:1}
+.feature .text p.eyebrow{color:var(--honey-ink)}
+.stage{display:none}
+.bgfx .stage{display:block;position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:var(--bg);overflow:hidden}
+.stage .layer{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.stage .layer img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
+.stage .layer.on{opacity:1}
+.stage .layer.on img{transform:scale(1)}
+.bgfx main>section:not(.band),.bgfx footer{background:rgba(var(--glass),var(--veil));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
+.bgfx section.feature:nth-of-type(even){background:rgba(var(--glass-card),var(--veil))}
+.bgfx main>section:not(.band){box-shadow:0 -1px 0 rgba(255,255,255,.35),0 1px 0 rgba(0,0,0,.06)}
+
+/* Band: Fenster auf das Foto */
+.band{position:relative;overflow:hidden;height:clamp(240px,34vw,420px);display:flex;flex-direction:column;justify-content:center}
+.band>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bgfx .band{height:auto;min-height:78vh;min-height:78svh;background:none}
+.bgfx .band>img{display:none}
+.band .wrap{position:relative;width:100%}
+.cap{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;margin:0;max-width:calc(100% - 32px);font-size:13px;font-weight:600;line-height:1.3;color:#fff;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:6px 12px;border-radius:999px}
+.ki{font-size:13px}
+/* Einleitung im ersten Band */
+.band .intro{max-width:560px;background:rgba(var(--glass),.9);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.band .intro p:not(.eyebrow){color:var(--muted);font-size:19px}
+.band:has(.intro){height:auto;padding-block:48px 72px}
+.bgfx .band:has(.intro){padding-block:18vh 22vh}
+
+/* Hero über dem Bienenhaus: links deckend für den Text, rechts frei für das Foto */
+.bgfx main>section.hero,.hero{background:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%)}
+html:not(.bgfx) .hero{background:linear-gradient(90deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 46%,rgba(var(--glass),.35) 72%,rgba(var(--glass),.08) 100%),url("img/fotos/bienenhaus.jpg") 70% 50%/cover}
+.bgfx main>section.hero{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.hero .cap{z-index:2;bottom:auto;top:16px}
+@media (max-width:900px){
+  .bgfx main>section.hero,.hero{background:linear-gradient(180deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 52%,rgba(var(--glass),.3) 70%,rgba(var(--glass),.1) 100%)}
+  html:not(.bgfx) .hero{background:linear-gradient(180deg,rgba(var(--glass),.95) 0%,rgba(var(--glass),.92) 52%,rgba(var(--glass),.3) 70%,rgba(var(--glass),.1) 100%),url("img/fotos/bienenhaus.jpg") 30% 100%/cover}
+  .band .intro{padding:24px;border-radius:22px}
+}
+
+/* Web-App: Text oben, zwei grosse Browseransichten darunter */
+.feature.web .wrap{display:block}
+.feature.web .text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 56px;align-items:start}
+.feature.web .text .eyebrow{grid-column:1/-1;margin-bottom:-6px}
+.feature.web .text .cta{grid-column:2}
+.feature.web .text h2{grid-row:2/4;align-self:start}
+.browsers{position:relative;margin-top:48px;padding-bottom:17%}
+.browser{margin:0;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 40px 80px -30px rgba(40,30,0,.45),0 0 0 1px var(--line)}
+.browser .bar{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;background:color-mix(in srgb,var(--card) 90%,var(--fg));border-bottom:1px solid var(--line)}
+.browser .bar i{width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--line) 70%,var(--muted))}
+.browser .bar span{margin:0 auto;font-size:12px;color:var(--muted);background:var(--bg);border-radius:6px;padding:3px 14px;width:min(320px,60%);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser img{width:100%;height:auto}
+.browser.one{width:84%}
+.browser.two{position:absolute;right:0;bottom:0;width:56%}
+@media (max-width:900px){.feature.web .text{grid-template-columns:1fr}.feature.web .text h2{grid-row:auto}.feature.web .text .cta{grid-column:auto}.browsers{margin-top:32px;padding-bottom:30%}.browser.one{width:92%}.browser.two{width:70%}.browser{border-radius:10px}.browser .bar{height:24px;padding:0 8px;gap:4px}.browser .bar i{width:7px;height:7px}.browser .bar span{font-size:9px;padding:1px 8px}}
 
 /* Abschnitte */
 section.feature{padding-block:88px}
@@ -131,7 +178,7 @@ footer{padding-block:40px 60px;color:var(--muted);font-size:15px}
 footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
 footer nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
 footer a{color:var(--muted)}
-@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.stage .layer,.stage .layer img{transition:none}}
 </style>
 </head>
 <body>
@@ -148,10 +195,12 @@ footer a{color:var(--muted)}
   </div>
 </header>
 
+<div class="stage" aria-hidden="true"></div>
+
 <div class="notice">Vorschau auf das neue Melli. Mit <strong>Neu</strong> markierte Funktionen sind in Arbeit.</div>
 
 <main>
-<section class="hero">
+<section class="hero" data-bg="bienenhaus">
   <div class="comb" aria-hidden="true"></div>
   <div class="wrap">
     <div>
@@ -172,24 +221,18 @@ footer a{color:var(--muted)}
       <figure class="phone front"><picture><source srcset="img/heutedunkel.jpg" media="(prefers-color-scheme: dark)"><img src="img/main.jpg" alt="Startseite Heute: Titelbild mit Wetter, Bienenjahr und fällige Aufgaben je Volk" width="780" height="1688"></picture></figure>
     </div>
   </div>
+  <p class="cap">Bienenhaus mit Schweizerkasten · KI-generiert</p>
 </section>
 
-<section class="photos" aria-labelledby="ph">
+<section class="band" data-bg="schweizerkasten" aria-labelledby="ph">
+  <img src="img/fotos/schweizerkasten.jpg" alt="" loading="lazy" decoding="async">
   <div class="wrap">
     <div class="intro">
-      <div><p class="eyebrow">Gemacht für die Schweiz</p><h2 id="ph">Vom Bienenhaus bis zum Magazin.</h2></div>
+      <p class="eyebrow">Gemacht für die Schweiz</p><h2 id="ph">Vom Bienenhaus bis zum Magazin.</h2>
       <p>Ob Schweizerkasten im Bienenhaus oder Dadant-Magazin am Waldrand: Melli kennt die Beutentypen, die Begriffe und den Jahreslauf der Schweizer Imkerei.</p>
     </div>
-    <div class="mosaic">
-      <figure class="big"><img src="img/fotos/bienenhaus.jpg" alt="Bienenhaus mit bunten Fluglöchern der Schweizerkasten auf einer Frühlingswiese vor den Bergen" loading="lazy"><figcaption>Bienenhaus mit Schweizerkasten</figcaption></figure>
-      <figure><img src="img/fotos/schweizerkasten.jpg" alt="Imker zieht im Bienenhaus eine Wabe aus dem von hinten geöffneten Schweizerkasten" loading="lazy"><figcaption>Durchsicht von hinten</figcaption></figure>
-      <figure><img src="img/fotos/wabe.jpg" alt="Behandschuhte Hände halten eine Brutwabe voller Bienen" loading="lazy"><figcaption>Brutwabe</figcaption></figure>
-      <figure class="wide"><img src="img/fotos/dadant.jpg" alt="Drei Dadant-Beuten auf einer Bank am Waldrand im Herbstnebel" loading="lazy"><figcaption>Dadant-Beuten am Waldrand</figcaption></figure>
-      <figure class="wide"><img src="img/fotos/winter.jpg" alt="Verschneite Beuten mit Mäusegittern an den Fluglöchern" loading="lazy"><figcaption>Winterruhe</figcaption></figure>
-      <figure class="wide"><img src="img/fotos/honig.jpg" alt="Honiggläser mit leeren Etiketten und eine Wabe auf einem Holztisch" loading="lazy"><figcaption>Vom Volk ins Glas</figcaption></figure>
-    </div>
-    <p class="ki">Die Bilder sind KI-generiert (Google Gemini) und dienen der Illustration.</p>
   </div>
+  <p class="cap">Durchsicht von hinten im Schweizerkasten · KI-generiert</p>
 </section>
 
 <section class="feature" id="stand">
@@ -211,6 +254,11 @@ footer a{color:var(--muted)}
     </div>
   </div>
 </section>
+
+<div class="band" data-bg="winter" aria-hidden="true">
+  <img src="img/fotos/winter.jpg" alt="" loading="lazy" decoding="async">
+  <p class="cap">Winterruhe: verschneite Beuten mit Mäusegittern · KI-generiert</p>
+</div>
 
 <section class="feature flip" id="jahr">
   <div class="wrap">
@@ -234,6 +282,11 @@ footer a{color:var(--muted)}
   </div>
 </section>
 
+<div class="band" data-bg="dadant" aria-hidden="true">
+  <img src="img/fotos/dadant.jpg" alt="" loading="lazy" decoding="async">
+  <p class="cap">Dadant-Beuten am Waldrand · KI-generiert</p>
+</div>
+
 <section class="feature" id="varroa">
   <div class="wrap">
     <div class="text">
@@ -251,6 +304,11 @@ footer a{color:var(--muted)}
     </div>
   </div>
 </section>
+
+<div class="band" data-bg="honig" aria-hidden="true">
+  <img src="img/fotos/honig.jpg" alt="" loading="lazy" decoding="async">
+  <p class="cap">Vom Volk ins Glas · KI-generiert</p>
+</div>
 
 <section class="feature flip" id="honig">
   <div class="wrap">
@@ -270,6 +328,26 @@ footer a{color:var(--muted)}
   </div>
 </section>
 
+<section class="feature web" id="web">
+  <div class="wrap">
+    <div class="text">
+      <p class="eyebrow">Web-App</p>
+      <h2>Auch am Computer.</h2>
+      <p>Melli läuft auch im Browser – auf dem Computer, auf dem Tablet und auf Android-Telefonen. Du meldest dich mit demselben Konto an und siehst dieselben Stände, Völker und Einträge wie auf dem iPhone. Wie die App ist die Web-App kostenlos. Eine eigene Android-App gibt es nicht.</p>
+      <div class="cta" style="margin-top:4px"><a class="btn primary" href="https://bienenapp-14a91.web.app">Web-App öffnen</a></div>
+    </div>
+    <div class="browsers">
+      <figure class="browser one"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bienenapp-14a91.web.app</span></div><img src="img/web-heute.jpg" alt="Web-App im Browser: Startseite Heute mit Bienenjahr und fälligen Arbeiten" width="2880" height="1800" loading="lazy" decoding="async"></figure>
+      <figure class="browser two"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bienenapp-14a91.web.app</span></div><img src="img/web-voelker.jpg" alt="Web-App im Browser: Völkerliste eines Stands" width="2880" height="1800" loading="lazy" decoding="async"></figure>
+    </div>
+  </div>
+</section>
+
+<div class="band" data-bg="wabe" aria-hidden="true">
+  <img src="img/fotos/wabe.jpg" alt="" loading="lazy" decoding="async">
+  <p class="cap">Brutwabe · KI-generiert</p>
+</div>
+
 <section class="feature" id="einstieg">
   <div class="wrap">
     <div class="text">
@@ -282,7 +360,6 @@ footer a{color:var(--muted)}
     </div>
     <div class="shots">
       <figure class="phone"><img src="img/ersteschritte.jpg" alt="Erste Schritte: Stand anlegen, Volk anlegen, QR-Codes drucken, Patin oder Pate einladen" width="780" height="1688" loading="lazy"></figure>
-      <figure class="phone"><img src="img/suche.jpg" alt="Suche in Völkern, Tagebuch und Fachliteratur" width="780" height="1688" loading="lazy"></figure>
     </div>
   </div>
 </section>
@@ -295,7 +372,6 @@ footer a{color:var(--muted)}
       <div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><h3>Karte von Swisstopo</h3><p>Deine Stände auf der Landeskarte, mit Wetter an jedem Standort.</p></div>
       <div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.5h.01"/></svg><h3>Hinweis auf Sperrgebiete</h3><p>Zeigt, ob ein Stand in einem bekannten Sperrgebiet liegt. Die Meldepflicht beim Bieneninspektorat bleibt davon unberührt.</p></div>
       <div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-2.5-5.1"/></svg><h3>Stände teilen</h3><p>Mit Familie, Pate oder Vereinskollegen teilen – nur zum Lesen oder auch zum Bearbeiten.</p></div>
-      <div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><h3>Fachliteratur fragen</h3><p>Stell eine Frage, und Melli antwortet aus der hinterlegten Fachliteratur (über Google Gemini). Für Dosierungen gilt die Packungsbeilage.</p></div>
       <div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><h3>Auch ohne Netz</h3><p>Am Stand ohne Empfang erfassen. Melli gleicht ab, sobald wieder eine Verbindung besteht.</p></div>
       <div class="tile"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg><h3>Dunkelmodus <span class="new">Neu</span></h3><p>Augenschonend am frühen Morgen und am Abend.</p></div>
     </div>
@@ -312,7 +388,6 @@ footer a{color:var(--muted)}
       <ul>
         <li>Keine Werbung, keine Nachverfolgung, keine Analysewerkzeuge.</li>
         <li>Deine Daten liegen bei Google Firebase in europäischen Rechenzentren.</li>
-        <li>Fragen an die Fachliteratur gehen an Google Gemini.</li>
         <li>Du kannst dein Konto und alle Daten jederzeit in der App löschen.</li>
         <li><a href="privacy.html">Datenschutzerklärung lesen</a></li>
       </ul>
@@ -324,8 +399,42 @@ footer a{color:var(--muted)}
 <footer>
   <div class="wrap">
     <span>© 2026 Falk Uebernickel · Melli – Die Biene</span>
+    <span class="ki">Die Fotos sind KI-generiert (Google Gemini) und dienen der Illustration.</span>
     <nav aria-label="Fusszeile"><a href="support.html">Hilfe und Kontakt</a><a href="privacy.html">Datenschutz</a><a href="https://bienenapp-14a91.web.app">Web-App</a></nav>
   </div>
 </footer>
+<script>
+(function(){
+  var root=document.documentElement; if(!root.classList.contains('bgfx'))return;
+  var stage=document.querySelector('.stage'), marks=[].slice.call(document.querySelectorAll('[data-bg]'));
+  var layers={}, current=null, hdr=document.querySelector('.top');
+  function layer(key){
+    if(layers[key])return layers[key];
+    var d=document.createElement('div'); d.className='layer';
+    var im=new Image(); im.alt=''; im.decoding='async'; im.src='img/fotos/'+key+'.jpg';
+    d.appendChild(im); stage.appendChild(d); return layers[key]=d;
+  }
+  function show(key){
+    if(key===current)return; current=key;
+    var l=layer(key);
+    requestAnimationFrame(function(){
+      for(var k in layers)layers[k].classList.toggle('on',k===key);
+      var i=marks.findIndex(function(m){return m.dataset.bg===key});
+      if(marks[i+1])layer(marks[i+1].dataset.bg); /* nächstes Bild vorladen */
+    });
+  }
+  var ticking=false;
+  function update(){
+    ticking=false;
+    var line=innerHeight*.85, key=marks[0].dataset.bg;
+    for(var i=1;i<marks.length;i++){ if(marks[i].getBoundingClientRect().top<line)key=marks[i].dataset.bg; else break; }
+    show(key);
+  }
+  addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+  addEventListener('resize',update);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',function(e){if(e.matches){root.classList.remove('bgfx')}else{root.classList.add('bgfx');update()}});
+  update();
+})();
+</script>
 </body>
 </html>
