@@ -11,7 +11,7 @@
 <body>
 <a class="back" href="index.html"><img src="img/icon.png" alt="">Melli</a>
 <h1>Datenschutzerklärung</h1>
-<p class="muted">Stand: 28. November 2026</p>
+<p class="muted">Stand: 29. November 2026</p>
 
 <h2>1. Verantwortlicher</h2>
 <p>Falk Uebernickel<br>E-Mail: <a href="mailto:f.uebernickel@me.com">f.uebernickel@me.com</a></p>
@@ -21,7 +21,7 @@
   <li><strong>Konto-Daten</strong> (bei der Registrierung): E-Mail-Adresse, Anzeigename, bei Anmeldung mit Google gegebenenfalls das Profilbild, bei Anmeldung mit Apple die von Apple übermittelte (auf Wunsch verborgene) E-Mail-Adresse. Verarbeitet über Firebase Authentication.</li>
   <li><strong>Deine Eingaben</strong>: Stände, Völker, Stockkarten-Einträge, Behandlungen, Königinnen, Ernten, Abfüllungen, Verkäufe und hochgeladene Fotos. Gespeichert in Firebase Firestore und Firebase Storage.</li>
   <li><strong>Standortdaten</strong>: nur wenn du einen Stand erfasst und dafür deinen Standort verwendest. Keine Standortverfolgung im Hintergrund.</li>
-  <li><strong>Fragen an die Wissensdatenbank</strong>: werden an die Google Gemini API übermittelt, um Antworten zu erzeugen.</li>
+  <li><strong>KI-Funktionen</strong>: Für Kurzfassungen deiner Einträge, für die KI-Suche im Tagebuch und für die automatische Notiz bei einer neuen Ernte (Menge, Sorte, Qualitätsangaben) werden die betreffenden Angaben an die Google Gemini API übermittelt.</li>
   <li><strong>Technische Daten</strong>: minimal. Keine Analysewerkzeuge, keine Absturzberichte, keine Werbekennungen.</li>
 </ul>
 
@@ -29,7 +29,7 @@
 <ul>
   <li>Bereitstellung der Funktionen von Melli</li>
   <li>Synchronisation deiner Daten zwischen deinen Geräten und mit Personen, denen du einen Stand freigibst</li>
-  <li>Beantwortung von Fragen über die Wissensdatenbank</li>
+  <li>Kurzfassungen von Einträgen, KI-Suche im Tagebuch und Ernte-Notiz</li>
 </ul>
 
 <h2>4. Rechtsgrundlage</h2>
@@ -38,7 +38,7 @@
 <h2>5. Auftragsverarbeiter</h2>
 <ul>
   <li><strong>Google Firebase</strong> (Google Ireland Limited / Google LLC): Anmeldung, Datenbank, Dateispeicher und serverseitige Funktionen. Serverstandorte in der EU (europe-west1, europe-west6).</li>
-  <li><strong>Google Gemini API</strong>: nur für Fragen an die Wissensdatenbank.</li>
+  <li><strong>Google Gemini API</strong> (über Firebase): nur für Kurzfassungen, die KI-Suche im Tagebuch und die Ernte-Notiz.</li>
 </ul>
 <p>Mit Google besteht ein Auftragsverarbeitungsvertrag einschliesslich EU-Standardvertragsklauseln.</p>
 
@@ -46,7 +46,7 @@
 <ul>
   <li>Konto-Daten: bis zur Löschung des Kontos</li>
   <li>Deine Eingaben: bis du sie selbst löschst oder dein Konto löschst</li>
-  <li>Fragen an die Wissensdatenbank: nicht dauerhaft gespeichert, ausser du speicherst sie in der App</li>
+  <li>Kurzfassungen: gespeichert beim jeweiligen Eintrag, gelöscht mit dem Eintrag; Suchanfragen werden nicht gespeichert</li>
 </ul>
 
 <h2>7. Deine Rechte</h2>

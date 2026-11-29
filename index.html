@@ -78,6 +78,9 @@ p{margin:0;max-width:60ch}
    Ohne JavaScript oder mit «Bewegung reduzieren» stehen die Fotos als ruhige Bänder zwischen den Abschnitten. */
 :root{--glass:244,242,238; --glass-card:255,255,255; --veil:.86}
 @media (prefers-color-scheme: dark){:root{--glass:0,0,0; --glass-card:28,28,30; --veil:.80}}
+/* Auf Milchglas über Fotos: Grau- und Honigschrift im hellen Modus dunkler, damit WCAG AA (4,5:1) hält */
+html.bgfx{--muted:#55514A;--honey-ink:#744E00}
+@media (prefers-color-scheme: dark){html.bgfx{--muted:#AEAAA3;--honey-ink:#FFB224}}
 main,footer,.notice{position:relative;z-index:1}
 .feature .text p.eyebrow{color:var(--honey-ink)}
 .stage{display:none}
@@ -123,15 +126,15 @@ html:not(.bgfx) .hero{background:linear-gradient(90deg,rgba(var(--glass),.95) 0%
 .feature.web .text .eyebrow{grid-column:1/-1;margin-bottom:-6px}
 .feature.web .text .cta{grid-column:2}
 .feature.web .text h2{grid-row:2/4;align-self:start}
-.browsers{position:relative;margin-top:48px;padding-bottom:17%}
+.browsers{position:relative;margin-top:48px}
 .browser{margin:0;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 40px 80px -30px rgba(40,30,0,.45),0 0 0 1px var(--line)}
 .browser .bar{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;background:color-mix(in srgb,var(--card) 90%,var(--fg));border-bottom:1px solid var(--line)}
 .browser .bar i{width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--line) 70%,var(--muted))}
 .browser .bar span{margin:0 auto;font-size:12px;color:var(--muted);background:var(--bg);border-radius:6px;padding:3px 14px;width:min(320px,60%);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .browser img{width:100%;height:auto}
-.browser.one{width:84%}
-.browser.two{position:absolute;right:0;bottom:0;width:56%}
-@media (max-width:900px){.feature.web .text{grid-template-columns:1fr}.feature.web .text h2{grid-row:auto}.feature.web .text .cta{grid-column:auto}.browsers{margin-top:32px;padding-bottom:30%}.browser.one{width:92%}.browser.two{width:70%}.browser{border-radius:10px}.browser .bar{height:24px;padding:0 8px;gap:4px}.browser .bar i{width:7px;height:7px}.browser .bar span{font-size:9px;padding:1px 8px}}
+.browser.one{width:86%}
+.browser.two{position:relative;width:86%;margin:-7% 0 0 auto}
+@media (max-width:900px){.feature.web .text{grid-template-columns:1fr}.feature.web .text h2{grid-row:auto}.feature.web .text .cta{grid-column:auto}.browsers{margin-top:32px}.browser.one{width:94%}.browser.two{width:94%;margin-top:-4%}.browser{border-radius:10px}.browser .bar{height:24px;padding:0 8px;gap:4px}.browser .bar i{width:7px;height:7px}.browser .bar span{font-size:9px;padding:1px 8px}}
 
 /* Abschnitte */
 section.feature{padding-block:88px}
@@ -155,6 +158,7 @@ section.feature:nth-of-type(even){background:var(--card)}
 .year i{display:block;height:8px;border-radius:4px;background:var(--line)}
 .year .on i{background:var(--honey)}
 .year .on{color:var(--fg);font-weight:600}
+@media (max-width:1180px){.year{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}}
 
 /* Raster weiterer Funktionen */
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
@@ -339,8 +343,8 @@ footer a{color:var(--muted)}
       <div class="cta" style="margin-top:4px"><a class="btn primary" href="https://bienenapp-14a91.web.app">Web-App öffnen</a></div>
     </div>
     <div class="browsers">
-      <figure class="browser one"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bienenapp-14a91.web.app</span></div><img src="img/web-heute.jpg" alt="Web-App im Browser: Startseite Heute mit Bienenjahr und fälligen Arbeiten" width="2880" height="1800" loading="lazy" decoding="async"></figure>
-      <figure class="browser two"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bienenapp-14a91.web.app</span></div><img src="img/web-voelker.jpg" alt="Web-App im Browser: Völkerliste eines Stands" width="2880" height="1800" loading="lazy" decoding="async"></figure>
+      <figure class="browser one"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bienenapp-14a91.web.app</span></div><img src="img/web-heute.jpg" alt="Startseite Heute in der Web-App: Seitenleiste mit Ständen, Bienenjahr, fällige Arbeiten je Volk, Wetter an den Ständen, Monatstipp und Neuigkeiten" width="1920" height="1387" loading="lazy" decoding="async"></figure>
+      <figure class="browser two"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bienenapp-14a91.web.app</span></div><img src="img/web-voelker.jpg" alt="Völkerliste in der Web-App mit Volk-Detail: Varroa-Verlauf, Königin und Beute mit Stocknummer, Stockkarte" width="1920" height="1533" loading="lazy" decoding="async"></figure>
     </div>
   </div>
 </section>
@@ -362,6 +366,7 @@ footer a{color:var(--muted)}
     </div>
     <div class="shots">
       <figure class="phone"><img src="img/ersteschritte.jpg" alt="Erste Schritte: Stand anlegen, Volk anlegen, QR-Codes drucken, Patin oder Pate einladen" width="780" height="1688" loading="lazy"></figure>
+      <figure class="phone"><img src="img/suche.jpg" alt="Suche über Völker, Stände, Aktionen und Bereiche der App" width="780" height="1688" loading="lazy"></figure>
     </div>
   </div>
 </section>
@@ -390,6 +395,7 @@ footer a{color:var(--muted)}
       <ul>
         <li>Keine Werbung, keine Nachverfolgung, keine Analysewerkzeuge.</li>
         <li>Deine Daten liegen bei Google Firebase in europäischen Rechenzentren.</li>
+        <li>Für Kurzfassungen und die KI-Suche im Tagebuch gehen die betreffenden Einträge an Google Gemini.</li>
         <li>Du kannst dein Konto und alle Daten jederzeit in der App löschen.</li>
         <li><a href="privacy.html">Datenschutzerklärung lesen</a></li>
       </ul>
